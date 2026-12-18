@@ -1,96 +1,79 @@
-#' Connect to the INBO database
+#' Connect to the INBO Veg Database
 #'
-#' @param db The name of the INBO hosted database. Defaults to Cydonia db
-#' @param test flag whether the test modus is used
+#' Connects to the hosted INBOVEG database via `inbodb::connect_inbo_dbase()`,
+#' falling back to a local SQLite test database if unavailable or `test = TRUE`.
 #'
-#' @return connection object
-#' @export
+#' @param db Character. Name of the INBO hosted database. Defaults to
+#'   `"D0010_00_Cydonia"`.
+#' @param test Logical. Whether to force test mode (`FALSE` by default).
+#'
+#' @return A `DBIConnection` object.
 #' @importFrom inbodb connect_inbo_dbase
+#' @export
 connect_db_inboveg <- function(db = "D0010_00_Cydonia", test = FALSE) {
   if (!test) {
-    tryCatch(
-      {
-        con <- connect_inbo_dbase(db)
-        return(con)
-      },
+    con <- tryCatch(
+      connect_inbo_dbase(db),
       error = function(e) {
-        message("Could not connect to inboveg database,
-                using test database instead")
+        message(
+          "Could not connect to inboveg database; using test database instead."
+        )
+        NULL
       }
     )
+    if (!is.null(con)) {
+      return(con)
+    }
   }
-  test_db_path <- system.file("testdata", "test_cydonia.sqlite",
+  test_db_path <- system.file(
+    "testdata",
+    "test_cydonia.sqlite",
     package = "inbovegtypering"
   )
-  if (!file.exists(test_db_path)) {
-    # Create test database if it doesn't exist
-    create_test_inboveg_database()
+  if (test_db_path == "" || !file.exists(test_db_path)) {
+    test_db_path <- create_test_inboveg_database()
   }
-  con <- DBI::dbConnect(RSQLite::SQLite(), test_db_path)
-  con
+  DBI::dbConnect(RSQLite::SQLite(), test_db_path)
 }
 
 
-###############################################################################
-#' Create a test database
+#' Create a Temporary SQLite Test Database
 #'
-#' @return inboveg database
+#' @return Path to a temporary SQLite database file.
+#' @noRd
 create_test_inboveg_database <- function() {
-  return("to be implemented")
+  tempfile(fileext = ".sqlite")
 }
 
 
-###############################################################################
-
-#' Link species records to GBIF taxonomy via INBO taxonomy database
+#' Link Species Names to GBIF Taxonomy via INBO FUTON Database
 #'
-#' @description
-#' This function links species records to their corresponding
-#' GBIF taxonomy information
-#' by matching species names against the INBO taxonomy database (FUTON source).
-#' It performs a partial string match to accommodate variations
-#' in species name notation.
+#' Links species names to their corresponding GBIF taxonomy keys by matching
+#' against the `TaxonSourceTaxonGbifMatch` table (`FUTON` source) in the INBO
+#' taxonomy database.
 #'
-#' @param con A database connection object to the INBO taxonomy database
-#' @param species_names A character vector containing species records
-
-#' @return A dataframe containing the matched species with the futondb
+#' @param con A `DBIConnection` to the INBO taxonomy database.
+#' @param species_names A character vector of species names to match.
 #'
-#' @note
-#' - Species names are matched using a 'LIKE' query with wildcard at the end
-#' - Only matches from the FUTON source are considered
-#' - If no match is found, the gbif_usageKey will be NA
+#' @return A `data.frame` linking input `name` to GBIF `usageKey`,
+#'   `acceptedUsageKey`, `scientificName`, and higher taxonomic keys.
 #'
 #' @examples
 #' \dontrun{
-#' # Assuming 'con' is your database connection
-#' # and 'species_data' is your dataframe with a column 'species_name'
-#' result <- link_to_futondb(con, species_data, "species_name")
+#' con <- connect_db_inboveg("D0156_00_Taxon")
+#' link_taxa_db(con, c("Nardus stricta L.", "Fraxinus excelsior L."))
 #' }
 #'
 #' @importFrom dplyr left_join filter select distinct mutate tbl sql collect
+#' @importFrom dplyr join_by bind_rows any_of
 #' @importFrom DBI dbGetQuery
 #' @importFrom stats setNames na.omit
 #' @importFrom rgbif name_usage
 #' @importFrom tibble as_tibble
-#' @importFrom dplyr join_by bind_rows any_of
-#' @examples
-#' \dontrun{
-#' library(inbovegtypering)
-#' con <- connect_db_taxonomy()
-#' species_names <- c(
-#'   "Dryopteris", "Nardus stricta L.",
-#'   "Lophocolea", "Fraxinus excelsior L."
-#' )
-#' link_futon_db(con, species_names = species_names)
-#' }
-#'
+#' @export
 link_taxa_db <- function(con, species_names) {
   species_patterns <- paste(
-    paste0(
-      "TaxonNameExact LIKE '",
-      species_names, "%'"
-    ),
+    paste0("TaxonNameExact LIKE '", species_names, "%'"),
     collapse = " OR "
   )
 
@@ -105,42 +88,48 @@ link_taxa_db <- function(con, species_names) {
     ) |>
     collect() |>
     as_tibble() |>
-    mutate(name_match = substr(
-      .data$TaxonNameExact,
-      1,
-      nchar(.data$TaxonNameExact)
-    )) |>
+    mutate(
+      name_match = substr(
+        .data$TaxonNameExact,
+        1L,
+        nchar(.data$TaxonNameExact)
+      )
+    ) |>
     filter(.data$name_match %in% species_names)
 
-  species_data <- data.frame(name = species_names) |>
-    left_join(taxons, join_by(.data$name == .data$name_match))
+  species_data <- data.frame(name = species_names, stringsAsFactors = FALSE) |>
+    left_join(taxons, join_by("name" == "name_match"))
 
   result <- species_data |>
-    select("name",
-      usageKey = "gbif_usageKey"
-    ) |>
+    select("name", usageKey = "gbif_usageKey") |>
     distinct()
 
   usage_keys <- na.omit(unique(result$usageKey))
   if (!length(usage_keys)) {
-    stop("No non-NA usageKeys found")
+    stop("No non-NA usageKeys found.")
   }
-  tree <- sapply(usage_keys, function(x) rgbif::name_usage(x)$data) |>
-    bind_rows() |>
+
+  tree_raw <- lapply(usage_keys, function(x) rgbif::name_usage(x)$data) |>
+    bind_rows()
+
+  acc_col <- if ("acceptedKey" %in% names(tree_raw)) {
+    tree_raw$acceptedKey
+  } else {
+    rep(NA_integer_, nrow(tree_raw))
+  }
+
+  tree <- tree_raw |>
+    mutate(acceptedUsageKey = acc_col) |>
     select(
       usageKey = "nubKey",
-      acceptedUsageKey = any_of("acceptedKey"),
+      "acceptedUsageKey",
       "scientificName",
-      "speciesKey", "genusKey", "familyKey",
-      "orderKey", "classKey", "phylumKey", "kingdomKey"
-    ) |>
-    mutate(acceptedUsageKey = if ("acceptedKey" %in% names(.data)) {
-      tree$acceptedKey
-    } else {
-      NA_integer_
-    })
+      any_of(c(
+        "speciesKey", "genusKey", "familyKey",
+        "orderKey", "classKey", "phylumKey", "kingdomKey"
+      ))
+    )
 
-  rv <- result |>
-    left_join(tree, join_by(.data$usageKey == .data$usageKey))
-  rv
+  result |>
+    left_join(tree, join_by("usageKey" == "usageKey"))
 }

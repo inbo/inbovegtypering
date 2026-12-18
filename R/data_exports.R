@@ -1,17 +1,7 @@
-
-#' @export
-dummy_recordings <- NULL
-
-#' @export
-dummy_species_list <- NULL
-
-#' @export
-dummy_synoptics <- NULL
-
 utils::globalVariables(c(
   "syntaxon_code",
   ".",
-  "RecordingGivid", # Add any other bare column names you use within dplyr pipes
+  "RecordingGivid",
   "speciesNumber",
   "frequency",
   "mean_if_present",

@@ -1,123 +1,73 @@
-library(tidyverse)
+# Benchmark script for Dutch VVN (VegetatieVanNederland.xlsx) vs Turboveg test
+library(dplyr)
+library(tidyr)
 library(readxl)
-#library(inbovegtypering) #nolint
+library(inbovegtypering)
 
-synoptic_table <- read_csv2("../synoptic_table.csv") |>
-  rename(
-    syntaxon_code = syntaxonCode,
-    species_number = speciesNumber
+vvn_raw <- read_excel("../VegetatieVanNederland.xlsx", sheet = 1)
+synoptic_table <- vvn_raw |>
+  transmute(
+    syntaxon_code = trimws(as.character(Syntaxoncode)),
+    species_number = as.integer(Soortnummer),
+    frequency = as.numeric(Frequentie),
+    mean_if_present = as.numeric(MeanIfPresent)
   )
 
-data_meta <- read_excel("../test_tubovegopnames (2).xlsx",
-  range = "A1:YV14",
-  col_names = FALSE
-)
-colnames(data_meta) <- c(
-  "sci_name",
-  "laag",
-  paste0(
-    "opn_",
-    sprintf(
-      "%03d",
-      1:(ncol(data_meta) - 9)
-    )
-  ),
+tv_path <- "../test_tubovegopnames_manuele_toekenning.xlsx"
+tv_meta <- read_excel(tv_path, range = "A1:YV15", col_names = FALSE)
+n_plots <- ncol(tv_meta) - 9L
+plot_ids <- paste0("opn_", sprintf("%03d", seq_len(n_plots)))
+
+col_names <- c(
+  "sci_name", "laag", plot_ids,
   "nr", "species_nr", "nl_name",
   "species_nr2", "family", "genus", "soort"
 )
 
+tv_sp <- read_excel(tv_path, range = "A17:YV454", col_names = FALSE)
+colnames(tv_sp) <- col_names
 
-data <- read_excel("../test_tubovegopnames (2).xlsx",
-  range = "A16:YV453",
-  col_names = FALSE
-)
-colnames(data) <- colnames(data_meta)
-
-data <- data |>
-  mutate(across(starts_with("opn_"), as.numeric))
-
-
-data_ana <- data |>
-  pivot_longer(cols = starts_with("opn"),
-               names_to = "opname",
-               values_to = "pct") |>
-  mutate(pct = as.numeric(pct)) |>
-  filter(!is.na(pct))
-
-
-data_prep <- data_ana |>
-  filter(opname %in% sort(unique(opname))[1:100]) |>
+recordings_long <- tv_sp |>
+  mutate(across(all_of(plot_ids), as.numeric)) |>
+  pivot_longer(
+    cols = all_of(plot_ids),
+    names_to = "recording",
+    values_to = "pct_value"
+  ) |>
+  filter(!is.na(pct_value), pct_value > 0) |>
   transmute(
-    scientific_name = sci_name,
-    layer_code = "K",
-    species_number = as.numeric(species_nr),
-    recording = opname,
-    pct_value = pct
+    recording = recording,
+    species_number = as.integer(species_nr),
+    pct_value = pct_value,
+    layer_code = ifelse(is.na(laag), "ALL", as.character(laag))
   )
 
-data_prep1 <- data_prep |> filter(recording == "opn_001")
-data_prep2 <- data_prep |> filter(recording == "opn_002")
-data_prep11 <- data_prep |> filter(recording == "opn_011")
-data_prep100 <- data_prep |> filter(recording == "opn_100")
-
-classification1 <-
-  classify_vegetation(
-    data_prep1,
-    synoptic_table
-  )
-
-classification2 <-
-  classify_vegetation(
-    data_prep2,
-    synoptic_table
-  )
-
-classification11 <-
-  classify_vegetation(
-    data_prep11,
-    synoptic_table
-  )
-
-
-classification100 <-
-  classify_vegetation(
-    data_prep100,
-    synoptic_table
-  )
-
-summary(classification1)
-summary(classification2)
-summary(classification11)
-summary(classification100)
-
-
-synt_01AA02B <- synoptic_table |> filter(syntaxon_code == "01AA02B") #nolint
-data_01AA02B <- data.frame(  #nolint
-  species_number = synt_01AA02B$species_number,
-  pct_value = synt_01AA02B$mean_if_present,
-  recording = "perfectmatch",
-  layer_code = "K"
+# Run vectorized ASSOCIA classification across all 663 plots at lowest level
+classifications <- classify_vegetation(
+  data = recordings_long,
+  synoptics = synoptic_table,
+  layer = "ALL",
+  syntaxon_level = "lowest",
+  cover_transform = "log",
+  combine_layers = "overlap",
+  unmatched_species = "ignore"
 )
 
-classification_perfect <-
-  classify_vegetation(
-    data_01AA02B,
-    synoptic_table
-  )
-# onderzoeken waarom llk zo hoog is, de cod en med zijn inderdaad wel heel laag
-# med = 0 is zoals verwacht bij een exacte match, med is altijd tss 0 en 1
-# 03, 03A, 03AA en veel andere korte namen scoren altijd goed, dus onderzoeken
+summary(classifications[["opn_001"]], top_n = 5)
+summary(classifications[["opn_104"]], top_n = 5)
 
+# Species-level diagnosis for plot 1
+species_lookup <- tv_sp |>
+  transmute(
+    species_number = as.integer(species_nr),
+    species_name = as.character(sci_name)
+  ) |>
+  distinct()
 
-all_perfect_data <- synoptic_table |>
-  dplyr::transmute(
-    species_number,
-    pct_value = mean_if_present,
-    recording = syntaxon_code,
-    layer_code = "K"
-  )
-
-classification_all_perfect <-
-  classify_vegetation(all_perfect_data, synoptic_table)
-
-saveRDS(classification_all_perfect, file = "classification_perfect_data.RDS")
+diag_1 <- diagnose_recording(
+  classifications[["opn_001"]],
+  synoptics = synoptic_table,
+  top_types = 3,
+  species_names = species_lookup
+)
+plot_species_diagnosis(diag_1, max_species = 15)

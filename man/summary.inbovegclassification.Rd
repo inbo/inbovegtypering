@@ -16,27 +16,24 @@
 \arguments{
 \item{object}{An object of class \code{inbovegclassification}.}
 
-\item{sort_by}{Character string. The column name to sort by (ascending).
-Defaults to "cod".}
+\item{sort_by}{Character. Column name to sort by (ascending). Defaults to
+\code{"cod"}.}
 
-\item{indices}{Character vector.
-The indices (columns) to display in the output.
-Defaults to c("cod", "nrm_cod", "med", "nrm_llk", "nrm_wrd", "nrm_inc").
-Available options are the columns present in \code{object$results}, including
-normalized indices such as "nrm_cod", "nrm_llk", "nrm_wrd", and "nrm_inc".}
+\item{indices}{Character vector. Columns to display in the summary output.
+Defaults to \code{c("cod", "nrm_cod", "med", "nrm_llk", "nrm_wrd", "nrm_inc")}.}
 
-\item{top_n}{Integer. The number of best matching syntaxa to return.
-Defaults to 20. Set to Inf to return all.}
+\item{top_n}{Numeric. Number of best-matching syntaxa to return (\code{20} by
+default; \code{Inf} for all).}
 
-\item{digits}{Number of digits to display per index, defaults to 3}
+\item{digits}{Integer. Number of decimal digits for rounding numeric columns
+when printing (defaults to \code{3}).}
 
-\item{...}{Additional arguments (not used).}
+\item{...}{Additional arguments (unused).}
 }
 \value{
-A data frame (invisibly) containing the sorted and filtered results,
-with additional class \code{summary.inbovegclassification} for pretty printing.
+A \code{data.frame} of class \code{summary.inbovegclassification}.
 }
 \description{
-Summarizes the classification results for a single recording. Allows sorting
-by specific indices and selecting specific columns to display.
+Summarizes classification results for a single recording, sorted ascending
+by a chosen distance index.
 }

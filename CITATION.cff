@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: If you use this software, please cite it using these metadata.
-title: "inbovegtypering: Vegetatietypering Voor INBOVEG"
+title: "inbovegtypering: Vegetation Classification Based on Synoptic Tables"
 authors:
 - given-names: Pieter
   family-names: Verschelde
@@ -18,10 +18,9 @@ doi: ~
 license: GPL-3.0
 repository-code: https://github.com/inbo/inbovegtypering/
 type: software
-abstract: "Functies om vegetatietoekenning mogelijk te maken op basis van een vegetatieopname."
+abstract: "Functions to allow vegetation classification based on a vegetation inventory
+  using an ASSOCIA alike method (Van Tongeren et al. (2008)."
 identifiers:
 - type: url
-  value:
-  - https://inbo.github.io/inbovegtypering
-  - https://inbo.github.io/inbovegtypering/
-version: 0.2.1
+  value: https://inbo.github.io/inbovegtypering/
+version: 0.3.1

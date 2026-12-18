@@ -2,15 +2,18 @@
 % Please edit documentation in R/print_and_summary.R
 \name{print.inbovegclassification_list}
 \alias{print.inbovegclassification_list}
-\title{Print method for inbovegclassification_list}
+\title{Print Method for inbovegclassification_list}
 \usage{
 \method{print}{inbovegclassification_list}(x, ...)
 }
 \arguments{
-\item{x}{inbovegclassification_list object}
+\item{x}{An \code{inbovegclassification_list} object.}
 
-\item{...}{arguments passed to cat}
+\item{...}{Additional arguments (unused).}
+}
+\value{
+\code{x} invisibly.
 }
 \description{
-Print method for inbovegclassification_list
+Print Method for inbovegclassification_list
 }

@@ -1,0 +1,206 @@
+---
+title: "Supervised Vegetation Classification with inbovegtypering"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Supervised Vegetation Classification with inbovegtypering}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  warning = FALSE,
+  message = FALSE
+)
+```
+
+## 1. Ecological Motivation & Mathematical Framework
+
+`inbovegtypering` assigns vegetation plot recordings (relevés) to pre-defined
+vegetation types (syntaxa or custom habitat units) using the supervised
+**ASSOCIA** composite distance index introduced by van Tongeren (2007) and
+van Tongeren et al. (2008). Rather than requiring the original training relevés,
+the method operates directly on a **synoptic reference table** containing each
+species' percentage frequency ($f_{ik}$) and characteristic cover when present
+($CA_{ik}$) per vegetation type $k$.
+
+Every recording $m$ is compared against every candidate vegetation type $k$
+across the **union of species** occurring in the recording and the synoptic
+table:
+
+1. **Weirdness ($W_{mk}$):** Qualitative surprise penalty for unexpected species
+   *present* in the recording:
+   $$W_{mk} = -2 \sum_{i \in \text{present}} \ln(\max(f_{ik}, 10^{-4}))$$
+2. **Incompleteness ($Inc_{mk}$):** Qualitative penalty for characteristic
+   species of type $k$ *absent* from the recording:
+   $$Inc_{mk} = -2 \sum_{j \in \text{absent}} \ln(\max(1 - f_{jk}, 10^{-4}))$$
+3. **Total Qualitative Dissimilarity ($-2LL_{mk}$):**
+   $$-2LL_{mk} = W_{mk} + Inc_{mk}$$
+4. **Modified Euclidean Distance ($MED_{mk}$):** Quantitative abundance distance
+   comparing transformed observed cover ($A_{im}$) against characteristic cover
+   ($CA_{ik}$) for present species and mean cover ($\overline{A}_{jk} = f_{jk}
+   CA_{jk}$) for absent species:
+   $$MED_{mk} = \sqrt{2 \left( t \sum_{i \in \text{present}} (A_{im} - CA_{ik})^2 + (1 - t) \sum_{j \in \text{absent}} (-\overline{A}_{jk})^2 \right)}$$
+5. **Composite Distance ($CoD_{mk}$):** Weighted power product combining
+   floristic composition and cover dominance:
+   $$CoD_{mk} = \left( \frac{(1 + r) W_{mk} + Inc_{mk}}{1 + r} \right)^s \cdot MED_{mk}^{1 - s}$$
+
+For all raw distance metrics (`cod`, `llk_raw`, `weirdness`, `incompleteness`,
+`med`), **lower scores indicate a closer match**.
+
+### Correcting for Species-Poor vs. Species-Rich Vegetation Types
+
+Species-rich or floristically heterogeneous types naturally accumulate larger
+raw `-2LL`, `weirdness`, and `incompleteness` values than species-poor types
+(such as *Lemnetea* or *Ruppietea* aquatic communities). Two mechanisms prevent
+species-poor types from dominating terrestrial classifications:
+
+* **Full-universe evaluation:** Any species present in a plot that does not
+  occur in a species-poor candidate type ($f_{ik} = 0$) receives the maximum
+  Weirdness penalty ($-2\ln(10^{-4}) \approx 18.42$) plus an abundance penalty
+  in `MED`.
+* **Expected-value normalization:** `inbovegtypering` divides raw qualitative
+  indices by the expected average value of a relevé belonging to type $k$
+  ($E[W_k] = -2\sum f_{ik}\ln f_{ik}$ and $E[Inc_k] = -2\sum (1 - f_{ik})
+  \ln(1 - f_{ik})$), followed by subtracting $1$ (`nrm_llk`, `nrm_wrd`,
+  `nrm_inc`):
+  * **`-1` to `0`:** Recording fits the type *better* than an average reference
+    relevé of that type.
+  * **`0` to `1`:** Recording lies within normal variation of the type.
+  * **`> 1`:** Atypical recording (more than twice the expected distance).
+  * **`> 2` for the best match:** Recording likely belongs to a community
+    **absent** from the synoptic table.
+
+---
+
+## 2. Basic Classification Workflow
+
+```{r basic-workflow}
+library(inbovegtypering)
+library(dplyr)
+
+data("dummy_recordings")
+data("dummy_synoptics")
+
+results <- classify_vegetation(
+  data = dummy_recordings,
+  synoptics = dummy_synoptics,
+  layer = "K",
+  cover_transform = "log"
+)
+
+print(results[["REC-01"]])
+summary(results[["REC-01"]], top_n = 5)
+```
+
+Visualizing top candidate types using a radial classification rose (longer
+spoke = closer fit) or horizontal distance bars (shorter bar = closer fit):
+
+```{r visualizations}
+plot(results[["REC-01"]], indextype = "cod", types = 8, plot_type = "rose")
+barplot(results[["REC-01"]], indextype = "cod", types = 8, show_values = TRUE)
+```
+
+---
+
+## 3. Emulating the Dutch National Classification (*De Vegetatie van Nederland*)
+
+Hierarchical phytosociological tables such as *De Vegetatie van Nederland* often
+combine 2-character Classes (`30`), 3-character Orders (`14B`), 4-character
+Alliances (`16AB`), 6-character Associations / basal communities (`12AA02`,
+`31RG04`), and 7-character Subassociations (`12AA02C`) in a single file.
+
+Because pooled Class and Order summaries dilute species frequencies (reducing
+Incompleteness penalties for species-poor plots), set `syntaxon_level` and
+`cover_transform` explicitly when emulating ASSOCIA or SynBioSys:
+
+* `syntaxon_level = "lowest"`: Retains only finest-scale units (subassociations,
+  `RG`/`DG` communities, and associations without subassociations), matching
+  van Tongeren et al. (2008).
+* `syntaxon_level = "association"`: Retains 6-character Association / `RG`
+  codes, matching association-level SynBioSys outputs.
+* `cover_transform = "log"`: Applies ASSOCIA's natural-logarithm transformation
+  to positive percentage covers so high-cover dominants do not overwhelm
+  low-cover diagnostic herbs.
+* `combine_layers = "overlap"`: Combines duplicate species across vertical
+  layers (`kl`, `s1`, `b1`) via probabilistic layer overlap
+  $100 \times (1 - \prod (1 - C_l / 100))$.
+
+```r
+# Example call for Dutch Turboveg exports against De Vegetatie van Nederland:
+nl_fit <- classify_vegetation(
+  data = turboveg_recordings,
+  synoptics = vvn_synoptics,
+  layer = "ALL",
+  syntaxon_level = "lowest",
+  cover_transform = "log",
+  combine_layers = "overlap",
+  unmatched_species = "penalize"
+)
+```
+
+---
+
+## 4. Ecological Interpretation & Species-Level Diagnostics
+
+When two candidate types achieve similar `cod` scores, use `nrm_inc` and
+`nrm_wrd` to diagnose mosaics versus fragmentary stands:
+
+| Diagnostic Pattern (Top 2 Types) | Ecological Interpretation |
+| :--- | :--- |
+| Steep rise in `cod` to Rank 2; `nrm_llk <= 1` | **Clear assignment** to Rank 1 |
+| Similar `cod`; both `nrm_inc < 1` and `nrm_wrd > 1` | **Spatial mixture / mosaic** (plot spans two micro-habitats) |
+| Similar `cod`; both `nrm_inc > 1` and `nrm_wrd < 1` | **Fragmentary / transitional stand** (assign at Alliance level) |
+| Lowest `nrm_llk > 2` across all candidates | **Novel / unrepresented community** |
+
+To inspect **which exact species** drive `Weirdness` (`+score`) versus
+`Incompleteness` (`-score`) across the top candidate syntaxa—reproducing
+ASSOCIA's `diagn.out` table—use `diagnose_recording()` and
+`plot_species_diagnosis()`:
+
+```{r species-diagnostics}
+diag_rec1 <- diagnose_recording(
+  results[["REC-01"]],
+  synoptics = dummy_synoptics,
+  top_types = 3,
+  min_abs_score = 1.5
+)
+
+head(diag_rec1, 10)
+plot_species_diagnosis(diag_rec1, max_species = 12)
+```
+
+---
+
+## 5. Building Custom Classification Systems (Flemish / INBO Typologies)
+
+To use `inbovegtypering` with custom habitat classifications (e.g., BWK units or
+Flemish Natura 2000 subtypes), generate a custom synoptic reference table from
+verified training recordings with `create_synoptic_table()`:
+
+```{r custom-typology}
+training_labels <- data.frame(
+  recording = c("REC-01", "REC-02", "REC-03", "REC-04", "REC-05"),
+  syntaxon_code = c("HAB-1", "HAB-1", "HAB-2", "HAB-2", "HAB-2")
+)
+
+custom_synoptics <- create_synoptic_table(
+  recordings = dummy_recordings,
+  classifications = training_labels
+)
+
+custom_results <- classify_vegetation(dummy_recordings, custom_synoptics)
+summary(custom_results[["REC-01"]], top_n = 2)
+```
+
+## References
+
+* van Tongeren, O. (2007). *ASSOCIA Short Guide: Assignment of relevés or
+  samples to community types*. Data-Analyse Ecologie, Arnhem/Diever.
+* van Tongeren, O., Gremmen, N., & Hennekens, S. (2008). Assignment of relevés
+  to pre-defined classes by supervised clustering of plant communities using a
+  new composite index. *Journal of Vegetation Science*, 19(4), 525--536.

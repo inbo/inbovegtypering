@@ -27,7 +27,7 @@ knitr::opts_chunk$set(
   error = FALSE,
   
   comment = "#>",
-  fig.path = file.path("man", "figures", "readme_"),
+  fig.path = file.path("man", "figures", "readme-"),
   out.width = "100%"
 )
 
