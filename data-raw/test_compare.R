@@ -4,7 +4,7 @@ library(tidyr)
 library(readxl)
 library(inbovegtypering)
 
-vvn_raw <- read_excel("../VegetatieVanNederland.xlsx", sheet = 1)
+vvn_raw <- read_excel("voorbeelden-lokaal/VegetatieVanNederland.xlsx", sheet = 1)
 synoptic_table <- vvn_raw |>
   transmute(
     syntaxon_code = trimws(as.character(Syntaxoncode)),
@@ -13,7 +13,7 @@ synoptic_table <- vvn_raw |>
     mean_if_present = as.numeric(MeanIfPresent)
   )
 
-tv_path <- "../test_tubovegopnames_manuele_toekenning.xlsx"
+tv_path <- "voorbeelden-lokaal/test_tubovegopnames_manuele_toekenning.xlsx"
 tv_meta <- read_excel(tv_path, range = "A1:YV15", col_names = FALSE)
 n_plots <- ncol(tv_meta) - 9L
 plot_ids <- paste0("opn_", sprintf("%03d", seq_len(n_plots)))
@@ -54,7 +54,13 @@ classifications <- classify_vegetation(
 )
 
 summary(classifications[["opn_001"]], top_n = 5)
+summary(classifications[["opn_011"]], top_n = 5)
+summary(classifications[["opn_014"]], top_n = 10)
+summary(classifications[["opn_052"]], top_n = 10)
+summary(classifications[["opn_091"]], top_n = 10)
+summary(classifications[["opn_100"]], top_n = 10)
 summary(classifications[["opn_104"]], top_n = 5)
+summary(classifications[["opn_122"]], top_n = 5)
 
 # Species-level diagnosis for plot 1
 species_lookup <- tv_sp |>
