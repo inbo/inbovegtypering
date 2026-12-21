@@ -1,8 +1,6 @@
 # Summary for a List of Vegetation Classifications
 
-Summarizes results for multiple recordings. Allows filtering for
-specific recording IDs and passing sorting parameters to the individual
-summaries.
+Summarizes results across multiple classified recordings.
 
 ## Usage
 
@@ -19,14 +17,14 @@ summary(object, recording_ids = NULL, ...)
 
 - recording_ids:
 
-  Character vector. Specific recording IDs to summarize. If NULL
-  (default), all recordings in the list are summarized.
+  Character vector of specific recording IDs to summarize, or `NULL`
+  (default) for all recordings.
 
 - ...:
 
-  Arguments passed to `summary.inbovegclassification` (e.g., `sort_by`,
-  `indices`, `top_n`, `digits`).
+  Arguments passed to
+  [`summary.inbovegclassification()`](https://inbo.github.io/inbovegtypering/reference/summary.inbovegclassification.md).
 
 ## Value
 
-A list of summaries (class `summary.inbovegclassification_list`).
+A list of class `summary.inbovegclassification_list`.

@@ -1,6 +1,6 @@
-# Print method for summary.inbovegclassification_list
+# Print Method for summary.inbovegclassification_list
 
-Print method for summary.inbovegclassification_list
+Print Method for summary.inbovegclassification_list
 
 ## Usage
 
@@ -13,8 +13,12 @@ print(x, ...)
 
 - x:
 
-  inbovegclassification_list object
+  A `summary.inbovegclassification_list` object.
 
 - ...:
 
-  not used
+  Additional arguments (unused).
+
+## Value
+
+`x` invisibly.

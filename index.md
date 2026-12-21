@@ -174,7 +174,7 @@ plot(classification_results,
      ncol = 2, nrow = 1)
 ```
 
-![](reference/figures/readme_examplesnippet-1.png)![](reference/figures/readme_examplesnippet-2.png)![](reference/figures/readme_examplesnippet-3.png)
+![](reference/figures/readme-examplesnippet-1.png)![](reference/figures/readme-examplesnippet-2.png)![](reference/figures/readme-examplesnippet-3.png)
 
 ``` r
 
@@ -188,7 +188,7 @@ barplot(classification_results,
         ncol = 2, nrow = 1)
 ```
 
-![](reference/figures/readme_examplesnippet-4.png)![](reference/figures/readme_examplesnippet-5.png)![](reference/figures/readme_examplesnippet-6.png)
+![](reference/figures/readme-examplesnippet-4.png)![](reference/figures/readme-examplesnippet-5.png)![](reference/figures/readme-examplesnippet-6.png)
 
 ## Using Default Synoptics
 

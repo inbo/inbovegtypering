@@ -15,15 +15,15 @@
 Source:
 [`inst/CITATION`](https://github.com/inbo/inbovegtypering/blob/main/inst/CITATION)
 
-Verschelde, Pieter (2026) inbovegtypering: Vegetatietypering Voor
-INBOVEG. Version 0.2.1. https://inbo.github.io/inbovegtypering;
+Verschelde, Pieter (2026) inbovegtypering: Vegetation Classification
+Based on Synoptic Tables. Version 0.3.1.
 https://inbo.github.io/inbovegtypering/
 
     @Manual{,
-      title = {inbovegtypering: Vegetatietypering Voor INBOVEG. Version 0.2.1},
+      title = {inbovegtypering: Vegetation Classification Based on Synoptic Tables. Version 0.3.1},
       author = {Pieter Verschelde},
       year = {2026},
-      url = {https://inbo.github.io/inbovegtypering},
-      abstract = {Functies om vegetatietoekenning mogelijk te maken op basis van een vegetatieopname.},
+      url = {https://inbo.github.io/inbovegtypering/},
+      abstract = {Functions to allow vegetation classification based on a vegetation inventory using an ASSOCIA alike method (Van Tongeren et al. (2008).},
       keywords = {vegetation; classification},
     }

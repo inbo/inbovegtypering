@@ -1,6 +1,6 @@
-# Print method for inbovegclassification
+# Print Method for inbovegclassification
 
-Print method for inbovegclassification
+Print Method for inbovegclassification
 
 ## Usage
 
@@ -13,8 +13,12 @@ print(x, ...)
 
 - x:
 
-  inbovegclassification object
+  An `inbovegclassification` object.
 
 - ...:
 
-  arguments passed to cat
+  Additional arguments (unused).
+
+## Value
+
+`x` invisibly.
