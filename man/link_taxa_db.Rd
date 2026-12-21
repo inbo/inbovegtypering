@@ -2,47 +2,28 @@
 % Please edit documentation in R/database_connections.R
 \name{link_taxa_db}
 \alias{link_taxa_db}
-\title{Link species records to GBIF taxonomy via INBO taxonomy database}
+\title{Link Species Names to GBIF Taxonomy via INBO FUTON Database}
 \usage{
 link_taxa_db(con, species_names)
 }
 \arguments{
-\item{con}{A database connection object to the INBO taxonomy database}
+\item{con}{A \code{DBIConnection} to the INBO taxonomy database.}
 
-\item{species_names}{A character vector containing species records}
+\item{species_names}{A character vector of species names to match.}
 }
 \value{
-A dataframe containing the matched species with the futondb
+A \code{data.frame} linking input \code{name} to GBIF \code{usageKey},
+\code{acceptedUsageKey}, \code{scientificName}, and higher taxonomic keys.
 }
 \description{
-This function links species records to their corresponding
-GBIF taxonomy information
-by matching species names against the INBO taxonomy database (FUTON source).
-It performs a partial string match to accommodate variations
-in species name notation.
-}
-\note{
-\itemize{
-\item Species names are matched using a 'LIKE' query with wildcard at the end
-\item Only matches from the FUTON source are considered
-\item If no match is found, the gbif_usageKey will be NA
-}
+Links species names to their corresponding GBIF taxonomy keys by matching
+against the \code{TaxonSourceTaxonGbifMatch} table (\code{FUTON} source) in the INBO
+taxonomy database.
 }
 \examples{
 \dontrun{
-# Assuming 'con' is your database connection
-# and 'species_data' is your dataframe with a column 'species_name'
-result <- link_to_futondb(con, species_data, "species_name")
-}
-
-\dontrun{
-library(inbovegtypering)
-con <- connect_db_taxonomy()
-species_names <- c(
-  "Dryopteris", "Nardus stricta L.",
-  "Lophocolea", "Fraxinus excelsior L."
-)
-link_futon_db(con, species_names = species_names)
+con <- connect_db_inboveg("D0156_00_Taxon")
+link_taxa_db(con, c("Nardus stricta L.", "Fraxinus excelsior L."))
 }
 
 }

@@ -2,18 +2,20 @@
 % Please edit documentation in R/database_connections.R
 \name{connect_db_inboveg}
 \alias{connect_db_inboveg}
-\title{Connect to the INBO database}
+\title{Connect to the INBO Veg Database}
 \usage{
 connect_db_inboveg(db = "D0010_00_Cydonia", test = FALSE)
 }
 \arguments{
-\item{db}{The name of the INBO hosted database. Defaults to Cydonia db}
+\item{db}{Character. Name of the INBO hosted database. Defaults to
+\code{"D0010_00_Cydonia"}.}
 
-\item{test}{flag whether the test modus is used}
+\item{test}{Logical. Whether to force test mode (\code{FALSE} by default).}
 }
 \value{
-connection object
+A \code{DBIConnection} object.
 }
 \description{
-Connect to the INBO database
+Connects to the hosted INBOVEG database via \code{inbodb::connect_inbo_dbase()},
+falling back to a local SQLite test database if unavailable or \code{test = TRUE}.
 }

@@ -23,8 +23,7 @@ data(dummy_recordings)
 }
 \description{
 A synthetic dataset containing vegetation recordings (relevés)
-generated for testing
-classification functions.
+generated for testing classification functions.
 It includes 5 recordings with varying species composition.
 Recordings "REC-01" and "REC-02" are designed to be very similar.
 }

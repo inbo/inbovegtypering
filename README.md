@@ -195,7 +195,7 @@ plot(classification_results,
      ncol = 2, nrow = 1)
 ```
 
-<img src="man/figures/readme_examplesnippet-1.png" alt="" width="100%" /><img src="man/figures/readme_examplesnippet-2.png" alt="" width="100%" /><img src="man/figures/readme_examplesnippet-3.png" alt="" width="100%" />
+<img src="man/figures/readme-examplesnippet-1.png" alt="" width="100%" /><img src="man/figures/readme-examplesnippet-2.png" alt="" width="100%" /><img src="man/figures/readme-examplesnippet-3.png" alt="" width="100%" />
 
 ``` r
 
@@ -208,7 +208,7 @@ barplot(classification_results,
         ncol = 2, nrow = 1)
 ```
 
-<img src="man/figures/readme_examplesnippet-4.png" alt="" width="100%" /><img src="man/figures/readme_examplesnippet-5.png" alt="" width="100%" /><img src="man/figures/readme_examplesnippet-6.png" alt="" width="100%" />
+<img src="man/figures/readme-examplesnippet-4.png" alt="" width="100%" /><img src="man/figures/readme-examplesnippet-5.png" alt="" width="100%" /><img src="man/figures/readme-examplesnippet-6.png" alt="" width="100%" />
 
 ## Using Default Synoptics
 

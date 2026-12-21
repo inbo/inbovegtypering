@@ -1,123 +1,157 @@
-library(tidyverse)
+# Benchmark script for Dutch VVN (VegetatieVanNederland.xlsx) vs Turboveg test
+library(dplyr)
+library(tidyr)
 library(readxl)
-#library(inbovegtypering) #nolint
+library(inbovegtypering)
 
-synoptic_table <- read_csv2("../synoptic_table.csv") |>
-  rename(
-    syntaxon_code = syntaxonCode,
-    species_number = speciesNumber
+vvn_raw <- read_excel("voorbeelden-lokaal/VegetatieVanNederland.xlsx", sheet = 1)
+synoptic_table <- vvn_raw |>
+  transmute(
+    syntaxon_code = trimws(as.character(Syntaxoncode)),
+    species_number = as.integer(Soortnummer),
+    frequency = as.numeric(Frequentie),
+    mean_if_present = as.numeric(MeanIfPresent)
   )
 
-data_meta <- read_excel("../test_tubovegopnames (2).xlsx",
-  range = "A1:YV14",
-  col_names = FALSE
-)
-colnames(data_meta) <- c(
-  "sci_name",
-  "laag",
-  paste0(
-    "opn_",
-    sprintf(
-      "%03d",
-      1:(ncol(data_meta) - 9)
-    )
-  ),
+tv_path <- "voorbeelden-lokaal/test_tubovegopnames_manuele_toekenning.xlsx"
+tv_meta <- read_excel(tv_path, range = "A1:YV15", col_names = FALSE)
+n_plots <- ncol(tv_meta) - 9L
+plot_ids <- paste0("opn_", sprintf("%03d", seq_len(n_plots)))
+
+col_names <- c(
+  "sci_name", "laag", plot_ids,
   "nr", "species_nr", "nl_name",
   "species_nr2", "family", "genus", "soort"
 )
 
+tv_sp <- read_excel(tv_path, range = "A17:YV454", col_names = FALSE)
+colnames(tv_sp) <- col_names
 
-data <- read_excel("../test_tubovegopnames (2).xlsx",
-  range = "A16:YV453",
-  col_names = FALSE
-)
-colnames(data) <- colnames(data_meta)
-
-data <- data |>
-  mutate(across(starts_with("opn_"), as.numeric))
-
-
-data_ana <- data |>
-  pivot_longer(cols = starts_with("opn"),
-               names_to = "opname",
-               values_to = "pct") |>
-  mutate(pct = as.numeric(pct)) |>
-  filter(!is.na(pct))
-
-
-data_prep <- data_ana |>
-  filter(opname %in% sort(unique(opname))[1:100]) |>
+recordings_long <- tv_sp |>
+  mutate(across(all_of(plot_ids), as.numeric)) |>
+  pivot_longer(
+    cols = all_of(plot_ids),
+    names_to = "recording",
+    values_to = "pct_value"
+  ) |>
+  filter(!is.na(pct_value), pct_value > 0) |>
   transmute(
-    scientific_name = sci_name,
-    layer_code = "K",
-    species_number = as.numeric(species_nr),
-    recording = opname,
-    pct_value = pct
-  )
-
-data_prep1 <- data_prep |> filter(recording == "opn_001")
-data_prep2 <- data_prep |> filter(recording == "opn_002")
-data_prep11 <- data_prep |> filter(recording == "opn_011")
-data_prep100 <- data_prep |> filter(recording == "opn_100")
-
-classification1 <-
-  classify_vegetation(
-    data_prep1,
-    synoptic_table
-  )
-
-classification2 <-
-  classify_vegetation(
-    data_prep2,
-    synoptic_table
-  )
-
-classification11 <-
-  classify_vegetation(
-    data_prep11,
-    synoptic_table
+    recording = recording,
+    species_number = as.integer(species_nr),
+    pct_value = pct_value,
+    layer_code = ifelse(is.na(laag), "ALL", as.character(laag))
   )
 
 
-classification100 <-
-  classify_vegetation(
-    data_prep100,
-    synoptic_table
+# Load manual assignments
+row_1  <- read_excel(tv_path, range = "A1:YO1",
+                     col_names = FALSE, .name_repair = "minimal")
+row_2  <- read_excel(tv_path, range = "A2:YO2",
+                     col_names = FALSE, .name_repair = "minimal")
+row_16 <- read_excel(tv_path,, range = "A16:YO16",
+                     col_names = FALSE, .name_repair = "minimal")
+
+# Drop columns A and B (indices 1 and 2) and flatten C:YO into a vector
+extract_values <- function(row_tbl) {
+  cells <- unname(as.list(row_tbl)[-c(1, 2)])
+  tryCatch(
+    do.call(vctrs::vec_c, cells),  # keeps numbers and Excel dates intact
+    error = function(e) unlist(cells)
   )
+}
 
-summary(classification1)
-summary(classification2)
-summary(classification11)
-summary(classification100)
+# Build the 663-row, 2-column dataset using A2 and A16 as column names
+test_refdata <- setNames(
+  tibble::tibble(
+    extract_values(row_1),
+    extract_values(row_2),
+    extract_values(row_16)
+  ),
+  c(as.character(row_1[[1]]), as.character(row_2[[1]]), as.character(row_16[[1]]))
+) |>
+  dplyr::mutate(recording = paste0("opn_", sprintf("%03d", dplyr::row_number()))) |>
+  dplyr::filter(!is.na(`Manuele toekenning`))
 
 
-synt_01AA02B <- synoptic_table |> filter(syntaxon_code == "01AA02B") #nolint
-data_01AA02B <- data.frame(  #nolint
-  species_number = synt_01AA02B$species_number,
-  pct_value = synt_01AA02B$mean_if_present,
-  recording = "perfectmatch",
-  layer_code = "K"
+# Run vectorized ASSOCIA classification across all 663 plots at lowest level
+classifications <- classify_vegetation(
+  data = recordings_long,
+  synoptics = synoptic_table,
+  layer = "ALL",
+  syntaxon_level = "lowest",
+  cover_transform = "log",
+  combine_layers = "overlap",
+  unmatched_species = "ignore"
 )
 
-classification_perfect <-
-  classify_vegetation(
-    data_01AA02B,
-    synoptic_table
-  )
-# onderzoeken waarom llk zo hoog is, de cod en med zijn inderdaad wel heel laag
-# med = 0 is zoals verwacht bij een exacte match, med is altijd tss 0 en 1
-# 03, 03A, 03AA en veel andere korte namen scoren altijd goed, dus onderzoeken
 
+classifications_check <- classifications[test_refdata[[1]]]
+all_results_check <- lapply(classifications_check, summary, top_n = 1000)
 
-all_perfect_data <- synoptic_table |>
-  dplyr::transmute(
-    species_number,
-    pct_value = mean_if_present,
-    recording = syntaxon_code,
-    layer_code = "K"
+df_results_check <- dplyr::bind_rows(all_results_check, .id = "recording") |>
+  dplyr::left_join(
+    dplyr::select(test_refdata, recording, manueel = `Manuele toekenning`),
+    by = "recording"
   )
 
-classification_all_perfect <-
-  classify_vegetation(all_perfect_data, synoptic_table)
+  first_pos <- function(syntaxon, manueel, n) {
+    hits <- which(substr(syntaxon, 1, n) == substr(manueel, 1, n))
+    if (length(hits) == 0) NA_integer_ else hits[1]
+  }
 
-saveRDS(classification_all_perfect, file = "classification_perfect_data.RDS")
+  cod_diff_from_pos1 <- function(cod, pos) {
+    if (is.na(pos)) NA_real_ else cod[pos] - cod[1]
+  }
+
+  df_summary <- df_results_check %>%
+    group_by(recording) %>%
+    arrange(cod, .by_group = TRUE) %>% # ensures position 1 is the lowest cod
+    summarise(
+      manueel        = first(manueel),
+      cod_pos1       = first(cod),
+      complete_match = first_pos(syntaxon, manueel, 6),
+      first_4_match  = first_pos(syntaxon, manueel, 4),
+      first_2_match  = first_pos(syntaxon, manueel, 2),
+      dist_complete  = cod_diff_from_pos1(cod, complete_match),
+      dist_first_4   = cod_diff_from_pos1(cod, first_4_match),
+      dist_first_2   = cod_diff_from_pos1(cod, first_2_match),
+      .groups = "drop"
+    )
+
+
+
+
+
+
+
+
+
+summary(classifications[["opn_001"]], top_n = 5)
+summary(classifications[["opn_011"]], top_n = 5)
+summary(classifications[["opn_014"]], top_n = 10)
+summary(classifications[["opn_052"]], top_n = 10)
+summary(classifications[["opn_081"]], top_n = 10)
+summary(classifications[["opn_091"]], top_n = 10)
+summary(classifications[["opn_100"]], top_n = 10)
+summary(classifications[["opn_104"]], top_n = 5)
+summary(classifications[["opn_108"]], top_n = 5)
+summary(classifications[["opn_122"]], top_n = 5)
+
+
+
+
+# Species-level diagnosis for plot 1
+species_lookup <- tv_sp |>
+  transmute(
+    species_number = as.integer(species_nr),
+    species_name = as.character(sci_name)
+  ) |>
+  distinct()
+
+diag_1 <- diagnose_recording(
+  classifications[["opn_001"]],
+  synoptics = synoptic_table,
+  top_types = 3,
+  species_names = species_lookup
+)
+plot_species_diagnosis(diag_1, max_species = 15)

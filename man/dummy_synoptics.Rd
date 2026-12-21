@@ -22,9 +22,8 @@ data(dummy_synoptics)
 }
 \description{
 A synthetic synoptic table defining 10 vegetation syntaxa.
-It provides the frequency
-and characteristic cover for 20 dummy species within these types.
-Syntaxa "SYN-01" and "SYN-02" are designed to be similar to recordings
-"REC-01" and "REC-02".
+It provides the frequency and characteristic cover for 20 dummy species
+within these types. Syntaxa "SYN-01" and "SYN-02" are designed to be
+similar to recordings "REC-01" and "REC-02".
 }
 \keyword{datasets}

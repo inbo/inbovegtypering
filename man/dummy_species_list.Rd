@@ -21,8 +21,7 @@ Synthetic GBIF accepted usage key (1001-1020).}
 data(dummy_species_list)
 }
 \description{
-A reference list linking the internal species numbers used
-in the dummy recordings and
-synoptics to synthetic scientific names and GBIF-style keys.
+A reference list linking the internal species numbers used in the dummy
+recordings and synoptics to synthetic scientific names and GBIF-style keys.
 }
 \keyword{datasets}

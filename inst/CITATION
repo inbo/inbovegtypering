@@ -2,12 +2,12 @@ citHeader("To cite `inbovegtypering` in publications please use:")
 # begin checklist entry
 bibentry(
   bibtype = "Manual",
-  title = "inbovegtypering: Vegetatietypering Voor INBOVEG. Version 0.2.1",
+  title = "inbovegtypering: Vegetation Classification Based on Synoptic Tables. Version 0.3.1",
   author = c(person(given = "Pieter", family = "Verschelde")),
   year = 2026,
-  url = "https://inbo.github.io/inbovegtypering",
-  abstract = "Functies om vegetatietoekenning mogelijk te maken op basis van een vegetatieopname.",
-  textVersion = "Verschelde, Pieter (2026) inbovegtypering: Vegetatietypering Voor INBOVEG. Version 0.2.1. https://inbo.github.io/inbovegtypering; https://inbo.github.io/inbovegtypering/",
+  url = "https://inbo.github.io/inbovegtypering/",
+  abstract = "Functions to allow vegetation classification based on a vegetation inventory using an ASSOCIA alike method (Van Tongeren et al. (2008).",
+  textVersion = "Verschelde, Pieter (2026) inbovegtypering: Vegetation Classification Based on Synoptic Tables. Version 0.3.1. https://inbo.github.io/inbovegtypering/",
   keywords = "vegetation; classification",
 )
 # end checklist entry

@@ -2,42 +2,79 @@
 % Please edit documentation in R/classify_vegetation.R
 \name{classify_vegetation}
 \alias{classify_vegetation}
-\title{Classify Vegetation Recordings}
+\title{Classify Vegetation Recordings Using the ASSOCIA Algorithm}
 \usage{
-classify_vegetation(data, synoptics, layer = "ALL", r = 0.5, s = 0.6, t = 0.5)
+classify_vegetation(
+  data,
+  synoptics,
+  layer = "ALL",
+  r = 0.5,
+  s = 0.6,
+  t = 0.5,
+  syntaxon_level = c("all", "lowest", "association"),
+  cover_transform = c("log", "log1p", "fraction", "none"),
+  combine_layers = c("max", "overlap", "sum"),
+  unmatched_species = c("penalize", "ignore")
+)
 }
 \arguments{
-\item{data}{A data frame containing the vegetation recordings.
-Must contain columns:
-\code{recording} (ID), \code{species_number}, \code{pct_value} (cover percentage 0-100),
-and \code{layer_code}.}
+\item{data}{A \code{data.frame} containing vegetation recordings with columns:
+\code{recording} (plot ID), \code{species_number}, \code{pct_value} (cover percentage
+\code{0}--\code{100}), and \code{layer_code}.}
 
-\item{synoptics}{A data frame, a file path, or the string "default".
-If a data frame, it must contain columns:
-\code{syntaxon_code}, \code{species_number},
-\code{frequency} (0-100), and \code{mean_if_present} (0-100).
-If "default" or "package", the function looks for a file named
-\code{synoptic_table.csv} in the package's \code{extdata} directory.}
+\item{synoptics}{A \code{data.frame}, readable CSV path, or \code{"default"}. If a
+\code{data.frame}, must contain \code{syntaxon_code}, \code{species_number}, \code{frequency}
+(\code{0}--\code{100}), and \code{mean_if_present} (\code{0}--\code{100}).}
 
-\item{layer}{Character string indicating the layer code to filter
-from \code{data}.
-Defaults to "ALL", ( other examples "K" (Herb layer)).}
+\item{layer}{Character. Layer code to filter from \code{data} (e.g., \code{"K"} for
+herb layer), or \code{"ALL"} (default) to include all layers.}
 
-\item{r}{Numeric. Weighting parameter for the "Weirdness" component in the
-Composite Distance (CoD). Default is 0.50.}
+\item{r}{Numeric (\code{0}--\code{1}). Extra weight for Weirdness in \code{CoD}
+(\code{(1 + r)} in ASSOCIA manual Eq. 9). Default \code{0.50} (equivalent to
+\code{r=1.5} in van Tongeren et al. 2008).}
 
-\item{s}{Numeric. Weighting exponent for the qualitative part (Likelihood) in
-the CoD. Default is 0.60.}
+\item{s}{Numeric (\code{0}--\code{1}). Exponent balancing qualitative composition (\code{s})
+vs. quantitative abundance (\code{1 - s}) in \code{CoD}. Default \code{0.60}.}
 
-\item{t}{Numeric. Weighting parameter for the presence/absence balance in the
-Modified Euclidean Distance (MED). Default is 0.50.}
+\item{t}{Numeric (\code{0}--\code{1}). Weight for present species in \code{MED} (ASSOCIA
+manual Eq. 8; absent species receive \code{1 - t}). Default \code{0.50}.}
+
+\item{syntaxon_level}{Character. Filter hierarchical syntaxon codes:
+\code{"all"} (default), \code{"lowest"} (recommended for Dutch VVN tables mixing
+classes, alliances, associations, and subassociations), or
+\code{"association"} (6-character codes).}
+
+\item{cover_transform}{Character. Transformation applied to percentage cover
+before \code{MED}: \code{"log"} (default, ASSOCIA log-transformation), \code{"log1p"},
+\code{"fraction"} (\code{cover / 100}), or \code{"none"}.}
+
+\item{combine_layers}{Character. How to aggregate duplicate species within
+the same recording across layers: \code{"max"} (default), \code{"overlap"}, or
+\code{"sum"}.}
+
+\item{unmatched_species}{Character. How to handle species in \code{data} that do
+not occur anywhere in \code{synoptics}: \code{"penalize"} (default) or \code{"ignore"}.}
 }
 \value{
-An object of class \code{inbovegclassification_list}, which is a list of
-objects of class \code{inbovegclassification} (one per recording).
+An object of class \code{inbovegclassification_list}, containing one
+\code{inbovegclassification} object per recording.
 }
 \description{
-Calculates similarity indices
-(Weirdness, Incompleteness, Likelihood, MED, CoD)
-for vegetation recordings against a synoptic table of syntaxa.
+Assigns vegetation recordings (relevés) to pre-defined vegetation types
+(syntaxa) by computing Weirdness, Incompleteness, \verb{-2ln(likelihood)},
+Modified Euclidean Distance (\code{MED}), and Composite Distance (\code{CoD})
+following van Tongeren (2007) and van Tongeren et al. (2008).
+}
+\examples{
+data("dummy_recordings")
+data("dummy_synoptics")
+res <- classify_vegetation(dummy_recordings, dummy_synoptics, layer = "K")
+summary(res[["REC-01"]], top_n = 5)
+
+}
+\references{
+van Tongeren, O., Gremmen, N., & Hennekens, S. (2008). Assignment of
+relevés to pre-defined classes by supervised clustering of plant communities
+using a new composite index. \emph{Journal of Vegetation Science}, 19(4),
+525--536.
 }

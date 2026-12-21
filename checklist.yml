@@ -2,22 +2,14 @@ description: Configuration file for checklist::check_pkg()
 package: yes
 allowed:
   warnings:
-  - motivation: No IO site created for the moment
-    value: |-
-      checking CRAN incoming feasibility ... WARNING
-      Maintainer: 'Pieter Verschelde <pieter.verschelde@inbo.be>'
-
-      New submission
-
-      Strong dependencies not in mainstream repositories:
-        inbodb
-
-      Found the following (possibly) invalid URLs:
-        URL: https://inbo.github.io/inbovegtypering
-          From: DESCRIPTION
-                inst/CITATION
-          Status: 404
-          Message: Not Found
+  - motivation: solve it later
+    value: "checking CRAN incoming feasibility ... WARNING\nMaintainer: 'Pieter Verschelde
+      <pieter.verschelde@inbo.be>'\n\nNew submission\n\nStrong dependencies not in
+      the CRAN or BioC software repositories:\n  inbodb\n\nFound the following (possibly)
+      invalid ROR IDs:\n  ID: 00j54wy13\t(from: DESCRIPTION)\n\nThe Title field should
+      be in title case. Current version is:\n  'Vegetation classification based on
+      synoptic tables'\nIn title case that is:\n  'Vegetation Classification Based
+      on Synoptic Tables'"
   - motivation: Komt later hopelijk in orde
     value: |-
       checking CRAN incoming feasibility ... WARNING
@@ -36,6 +28,14 @@ allowed:
           Message: Moved Permanently
       For content that is 'Moved Permanently', please change http to https,
       add trailing slashes, or replace the old by the new URL.
+  - motivation: This is only a temporary network problem
+    value: "checking CRAN incoming feasibility ... WARNING\nMaintainer: 'Pieter Verschelde
+      <pieter.verschelde@inbo.be>'\n\nNew submission\n\nStrong dependencies not in
+      the CRAN or BioC software repositories:\n  inbodb\n\nFound the following (possibly)
+      invalid URLs:\n  URL: https://www.gnu.org/licenses/gpl-3.0.html\n    From: README.md\n
+      \   Status: Error\n    Message: libcurl error code 28:\n      \tFailed to connect
+      to www.gnu.org port 443 after 21289 ms: Could not connect to server\n\nFound
+      the following (possibly) invalid ROR IDs:\n  ID: 00j54wy13\t(from: DESCRIPTION)"
   - motivation: Ik zal die nog exporteren
     value: 'documented but unexported functions: create_test_inboveg_database, link_taxa_db'
   notes:

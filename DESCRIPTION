@@ -1,20 +1,20 @@
 Package: inbovegtypering
-Title: Vegetatietypering Voor INBOVEG
-Version: 0.2.1
+Title: Vegetation Classification Based on Synoptic Tables
+Version: 0.3.1
 Authors@R: c(
     person("Pieter", "Verschelde", , "pieter.verschelde@inbo.be", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-9199-421X", affiliation = "Research Institute for Nature and Forest (INBO)")),
     person("Research Institute for Nature and Forest (INBO)", , , "info@inbo.be", role = c("cph", "fnd"),
            comment = c(ROR = "00j54wy13"))
   )
-Description: Functies om vegetatietoekenning mogelijk te maken op basis
-    van een vegetatieopname.
+Description: Functions to allow vegetation classification based on a
+    vegetation inventory using an ASSOCIA alike method (Van Tongeren et
+    al. (2008).
 License: GPL-3
 URL: https://github.com/inbo/inbovegtypering,
-    https://inbo.github.io/inbovegtypering,
     https://inbo.github.io/inbovegtypering/
 BugReports: https://github.com/inbo/inbovegtypering/issues
-Depends: 
+Depends:
     R (>= 4.4.0)
 Imports:
     assertthat,
@@ -23,16 +23,24 @@ Imports:
     ggplot2,
     gridExtra,
     inbodb,
+    Matrix,
     purrr,
     rgbif,
     rlang,
     RSQLite,
     tibble,
     tidyr
+Suggests:
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0)
+VignetteBuilder: 
+    knitr
 Config/checklist/communities: inbo
 Config/checklist/keywords: vegetation; classification
 Config/citeme/keywords: vegetation; classification
 Config/roxygen2/version: 8.0.0
+Config/testthat/edition: 3
 Encoding: UTF-8
 Language: en-GB
 LazyData: true

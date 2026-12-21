@@ -1,9 +1,9 @@
 {
-  "title": "inbovegtypering: Vegetatietypering Voor INBOVEG",
-  "version": "0.2.1",
+  "title": "inbovegtypering: Vegetation Classification Based on Synoptic Tables",
+  "version": "0.3.1",
   "license": "GPL-3.0",
   "upload_type": "software",
-  "description": "<p>Functies om vegetatietoekenning mogelijk te maken op basis van een vegetatieopname.<\/p>",
+  "description": "<p>Functions to allow vegetation classification based on a vegetation inventory using an ASSOCIA alike method (Van Tongeren et al. (2008).<\/p>",
   "keywords": [
     "vegetation",
     "classification"

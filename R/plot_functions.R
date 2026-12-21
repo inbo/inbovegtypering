@@ -169,6 +169,7 @@ plot.inbovegclassification_list <- function(x,
 #' @return A ggplot object
 #' @importFrom ggplot2 ggplot aes geom_polygon geom_text geom_segment geom_path
 #' @importFrom ggplot2 scale_x_continuous scale_y_continuous theme_void
+#' @importFrom ggplot2 coord_fixed
 #' @importFrom ggplot2 theme element_text expansion margin
 #' @importFrom dplyr slice_min filter arrange mutate select
 #' @importFrom rlang .data sym
@@ -490,7 +491,7 @@ barplot.inbovegclassification_list <- function(height,
 #' @importFrom ggplot2 ggplot aes geom_col coord_flip
 #' @importFrom ggplot2 scale_x_discrete theme_minimal
 #' @importFrom ggplot2 labs geom_text theme element_text expansion margin
-#' @importFrom dplyr slice_min filter arrange mutate select rename
+#' @importFrom dplyr slice_min filter arrange mutate select rename desc
 #' @importFrom rlang .data sym
 #' @export
 plot_classification_bar <- function(object,

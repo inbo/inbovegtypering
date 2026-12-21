@@ -1,8 +1,7 @@
 #' Dummy Vegetation Recordings
 #'
 #' A synthetic dataset containing vegetation recordings (relevés)
-#' generated for testing
-#' classification functions.
+#' generated for testing classification functions.
 #' It includes 5 recordings with varying species composition.
 #' Recordings "REC-01" and "REC-02" are designed to be very similar.
 #'
@@ -19,16 +18,14 @@
 #'   (fixed as "K" for herb layer).}
 #' }
 #' @usage data(dummy_recordings)
-#' @export
 "dummy_recordings"
 
 #' Dummy Synoptic Table
 #'
 #' A synthetic synoptic table defining 10 vegetation syntaxa.
-#' It provides the frequency
-#' and characteristic cover for 20 dummy species within these types.
-#' Syntaxa "SYN-01" and "SYN-02" are designed to be similar to recordings
-#'  "REC-01" and "REC-02".
+#' It provides the frequency and characteristic cover for 20 dummy species
+#' within these types. Syntaxa "SYN-01" and "SYN-02" are designed to be
+#' similar to recordings "REC-01" and "REC-02".
 #'
 #' @format A data frame with 200 rows and 4 variables:
 #' \describe{
@@ -42,14 +39,12 @@
 #'   The mean cover of the species when it is present (percentage 0-100).}
 #' }
 #' @usage data(dummy_synoptics)
-#' @export
 "dummy_synoptics"
 
 #' Dummy Species List
 #'
-#' A reference list linking the internal species numbers used
-#' in the dummy recordings and
-#' synoptics to synthetic scientific names and GBIF-style keys.
+#' A reference list linking the internal species numbers used in the dummy
+#' recordings and synoptics to synthetic scientific names and GBIF-style keys.
 #'
 #' @format A data frame with 20 rows and 5 variables:
 #' \describe{
@@ -63,5 +58,4 @@
 #'   Synthetic GBIF accepted usage key (1001-1020).}
 #' }
 #' @usage data(dummy_species_list)
-#' @export
 "dummy_species_list"

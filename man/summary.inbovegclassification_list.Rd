@@ -9,16 +9,14 @@
 \arguments{
 \item{object}{An object of class \code{inbovegclassification_list}.}
 
-\item{recording_ids}{Character vector. Specific recording IDs to summarize.
-If NULL (default), all recordings in the list are summarized.}
+\item{recording_ids}{Character vector of specific recording IDs to summarize,
+or \code{NULL} (default) for all recordings.}
 
-\item{...}{Arguments passed to \code{summary.inbovegclassification}
-(e.g., \code{sort_by}, \code{indices}, \code{top_n}, \code{digits}).}
+\item{...}{Arguments passed to \code{\link[=summary.inbovegclassification]{summary.inbovegclassification()}}.}
 }
 \value{
-A list of summaries (class \code{summary.inbovegclassification_list}).
+A list of class \code{summary.inbovegclassification_list}.
 }
 \description{
-Summarizes results for multiple recordings. Allows filtering for specific
-recording IDs and passing sorting parameters to the individual summaries.
+Summarizes results across multiple classified recordings.
 }
